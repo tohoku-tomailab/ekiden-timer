@@ -26,6 +26,7 @@
   --f-num:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --r:10px;
   --tile-shadow:0 1px 2px rgba(20,30,60,.12);
+  --done:#e8323c;
 }
 /* 画面の明るさ：アプリの設定（data-app-theme）が端末の設定より優先される */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-app-theme="light"]){
@@ -33,12 +34,14 @@
   --ai:#8d9cf0; --ai-soft:#262e4f; --sash:#d84552;
   --ok:#5fd19a; --ok-soft:#173a2a; --warn:#f0b35c; --warn-soft:#3d2d14; color-scheme:dark;
   --tile-shadow:0 1px 3px rgba(0,0,0,.55);
+  --done:#ff4d55;
 }}
 :root[data-theme="dark"]:not([data-app-theme="light"]), :root[data-app-theme="dark"]{
   --paper:#0b0d15; --card:#1d2333; --ink:#e8eaf2; --muted:#9aa1b9; --line:#323a52;
   --ai:#8d9cf0; --ai-soft:#262e4f; --sash:#d84552;
   --ok:#5fd19a; --ok-soft:#173a2a; --warn:#f0b35c; --warn-soft:#3d2d14; color-scheme:dark;
   --tile-shadow:0 1px 3px rgba(0,0,0,.55);
+  --done:#ff4d55;
 }
 :root[data-app-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
@@ -94,19 +97,33 @@ a.btn{color:var(--ink);display:inline-block;text-decoration:none}
 .tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:120px}
 .tile{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--tile-shadow);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;min-width:0;min-height:0}
 .tile .no{background:var(--tc);color:var(--tci);font-family:var(--f-display);font-size:var(--nofs,40px);line-height:1;display:flex;align-items:center;justify-content:center;width:2.05em;flex:none;padding:0;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
-.tile .body{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-width:0;padding:7px 10px 7px 10px}
-.tile .lab{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile.has-undo .lab{padding-right:44px}
-.tile .tn{font-size:var(--tnfs,18px);font-weight:900;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;padding-bottom:3px;border-bottom:2px solid var(--tc)}
-.tile .prog{align-self:center;justify-self:end;display:flex;flex-direction:column;align-items:flex-end;min-width:0;max-width:100%;padding-top:2px}
+.tile .body{position:relative;display:grid;grid-template-rows:auto auto minmax(0,1fr);min-width:0;padding:7px 10px 7px 10px}
+.tile .lab{font-size:var(--labfs,18px);font-weight:900;color:var(--ink);line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.tile.arranging .lab{padding-right:22px}
+.tile .tn{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:3px;margin-top:1px;border-bottom:2px solid var(--tc)}
+.tile .prog{align-self:center;justify-self:stretch;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;min-width:0;padding-top:2px}
+.tile .prog .big{grid-column:2;justify-self:end}
+.tile .prog .sub{grid-column:1/-1;justify-self:end}
+.tile .prog .undo{grid-column:1;grid-row:1;align-self:center}
 .tile .big{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:600;font-size:var(--pgfs,34px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
 .tile .big small{font-size:.55em;color:var(--muted);font-weight:500;margin-left:1px}
 .tile .sub{font-size:12px;color:var(--muted);white-space:nowrap;display:flex;gap:5px;max-width:100%;min-width:0;margin-top:2px}
 .tile .sub .rn{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .tile .sub .lt{font-family:var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink);flex:none}
-.tile .undo{position:absolute;right:5px;top:5px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:11px;color:var(--muted);font-weight:700}
+.tile .undo{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:11px;color:var(--muted);font-weight:700}
 .tile .undo.armed{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
 .tile.idle{opacity:.6;cursor:default}
+.tiles.arrange .tile{opacity:1;cursor:pointer;outline:2px dashed var(--ai);outline-offset:-2px}
+.tile .ord{position:absolute;right:-4px;top:-2px;min-width:28px;height:28px;border-radius:999px;background:var(--ai);color:#fff;font-family:var(--f-display);font-size:16px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.arrangebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ai-soft);color:var(--ink);border:1px solid var(--ai);border-radius:var(--r);padding:6px 8px 6px 12px;margin-bottom:10px;font-size:13px}
+.arrangebar b{color:var(--ai)}
+.arrangebar .spacer{flex:1}
+.donebtn{font-family:var(--f-display);font-weight:400;font-size:26px;letter-spacing:.06em;color:#fff;background:var(--done);border:0;border-radius:14px;padding:6px 44px;min-height:52px;box-shadow:0 3px 12px color-mix(in srgb, var(--done) 45%, transparent);animation:donepulse 1.6s ease-in-out infinite}
+.donebtn:active{transform:scale(.97)}
+@keyframes donepulse{50%{box-shadow:0 3px 22px color-mix(in srgb, var(--done) 75%, transparent)}}
+@media (prefers-reduced-motion:reduce){.donebtn{animation:none}}
+.board .seg button{padding:6px 10px;font-size:13px}
+.reorder-note{font-size:12px;color:var(--muted)}
 .tile.anchor{border:2px solid var(--ink)}
 .tile.anchor .big{color:var(--sash)}
 .tile.anchor .big::before{content:"アンカー";font-family:var(--f-body);font-size:11px;font-weight:700;letter-spacing:.04em;margin-right:6px;vertical-align:middle}
@@ -260,6 +277,8 @@ function migrate(){
   });
   if (S.guard == null) S.guard = 3;
   if (!["auto","light","dark"].includes(S.theme)) S.theme = "auto";
+  if (!["auto","no"].includes(S.sortMode)) S.sortMode = "auto";
+  if (!Array.isArray(S.order)) S.order = [];
   if (!S.race) S.race = { start: null, splits: {} };
 }
 function applyTheme(){
@@ -296,7 +315,7 @@ function inkFor(hex){ const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) re
   const lum = .2126 * L(n >> 16) + .7152 * L((n >> 8) & 255) + .0722 * L(n & 255); return lum > .4 ? "#14182a" : "#ffffff"; }
 const tcs = t => `--tc:${tc(t)};--tci:${inkFor(tc(t))}`;
 const byNo = () => S.teams.slice().sort((a, b) => a.no - b.no);
-const label = t => `${t.no}番 ${t.name}`;
+const label = t => `${t.no}番 ${t.lab ? t.lab + " " : ""}${t.name}`;
 let openPalette = null;
 const splits = t => S.race.splits[t.id] || (S.race.splits[t.id] = []);
 const started = () => S.race.start != null;
@@ -568,11 +587,43 @@ $("#fileIn").addEventListener("change", e => {
 /* ---------- race ---------- */
 const lastTap = {}; const undoArmed = {};
 let hitId = null;
+const REORDER_DELAY = 5000;          // タップ後、この時間はボタンの並びを動かさない
+let shownOrder = null, freezeUntil = 0, freezeTimer = null;
+let arranging = false, arrangeSeq = [];
+function manualIndex(){ const m = {}; S.order.forEach((id, i) => m[id] = i); return t => (t.id in m) ? m[t.id] : 1000 + t.no; }
+// 自動：走っている人のスタート（前のタスキ渡し）が早いチームほど先頭。1周目は全チーム同じなので手動の並びのまま。
+function computeOrder(){
+  const mi = manualIndex();
+  if (S.sortMode === "no") return byNo();
+  const live = S.teams.filter(t => !finished(t)), fin = S.teams.filter(finished);
+  live.sort((a, b) => (started() ? legStart(a, splits(a).length) - legStart(b, splits(b).length) : 0) || mi(a) - mi(b));
+  fin.sort((a, b) => total(a) - total(b));
+  return live.concat(fin);
+}
+function displayOrder(){
+  if (arranging) { const mi = manualIndex(); return S.teams.slice().sort((a, b) => (finished(a) - finished(b)) || mi(a) - mi(b)); }
+  const fresh = computeOrder();
+  if (!arranging && shownOrder && Date.now() < freezeUntil && shownOrder.length === fresh.length) {
+    const byId = {}; S.teams.forEach(t => byId[t.id] = t);
+    const kept = shownOrder.map(id => byId[id]).filter(Boolean);
+    if (kept.length === fresh.length) return kept;
+  }
+  shownOrder = fresh.map(t => t.id);
+  return fresh;
+}
+function freezeOrder(){
+  freezeUntil = Date.now() + REORDER_DELAY;
+  clearTimeout(freezeTimer);
+  freezeTimer = setTimeout(() => { if (view === "race") renderRace(); }, REORDER_DELAY + 60);
+}
 function renderRace(){
   const el = $("#v-race");
   const st = started(), done = allDone();
   const finishedCount = S.teams.filter(finished).length;
   const endEp = done ? Math.max(...S.teams.map(t => splits(t)[S.legs - 1])) : null;
+  const sortSeg = `<div class="seg" role="group" aria-label="ボタンの並び">
+      <button data-sort-mode="auto" aria-pressed="${S.sortMode === "auto"}">自動（順位順）</button>
+      <button data-sort-mode="no" aria-pressed="${S.sortMode === "no"}">番号順</button></div>`;
   el.innerHTML = `${st ? "" : sampleBanner()}
   <div class="board">
     <div class="clock" ${st && !done ? `data-since="${S.race.start}"` : ""}>${st ? fmtDur((done ? endEp : Date.now()) - S.race.start) : "0:00.0"}</div>
@@ -581,17 +632,22 @@ function renderRace(){
       <span class="note">${st ? `スタート ${fmtClock(S.race.start, true)} ・ ゴール ${finishedCount} / ${S.teams.length}` : `${S.teams.length}チーム × ${S.legs}人`}</span>
     </div>
     <span class="spacer"></span>
-    ${st ? `<button class="btn sm" id="editStart">スタート時刻を修正</button><a class="btn sm" href="#results">記録を見る</a>` : `<button class="startbtn" id="startBtn" ${S.teams.length ? "" : "disabled"}>スタート</button>`}
+    ${arranging ? "" : `${sortSeg}<button class="btn sm" id="arrangeBtn">手動で並べ替え</button>`}
+    ${arranging ? `<button class="donebtn" id="arrangeDone">完了</button>` : st ? `<button class="btn sm" id="editStart">スタート時刻を修正</button><a class="btn sm" href="#results">記録を見る</a>` : `<button class="startbtn" id="startBtn" ${S.teams.length ? "" : "disabled"}>スタート</button>`}
   </div>
-  ${st ? "" : `<p class="note prehint">スタート後、タスキを渡した瞬間にそのチームのボタン（番号の札）を押します。押し間違えたら右上の「取消」を2回押します。</p>`}
-  <div class="tiles" id="tiles">${byNo().map(tile).join("")}</div>`;
+  ${arranging ? `<div class="arrangebar"><span><b>並べ替え中</b>　近づいてきた順に押すと左上から並びます（記録はされません）。終わったら右上の「完了」</span><span class="spacer"></span>
+      <button class="btn sm" id="arrangeReset">番号順に戻す</button></div>`
+    : st ? "" : `<p class="note prehint">スタート後、タスキを渡した瞬間にそのチームのボタンを押します。押し間違えたら左下の「取消」を2回押します。1周目は「手動で並べ替え」で、近づいてきたチームを先頭に寄せられます。</p>`}
+  <div class="tiles${arranging ? " arrange" : ""}" id="tiles">${displayOrder().map(tile).join("")}</div>`;
   if (hitId) { const h = el.querySelector(`.tile[data-team="${hitId}"]`); if (h) h.classList.add("hit"); hitId = null; }
   fitTiles();
 }
 function tile(t){
   const sp = splits(t), n = sp.length, st = started(), fin = finished(t);
   const ua = undoArmed[t.id] > Date.now();
-  const undo = n > 0 ? `<button class="undo ${ua ? "armed" : ""}" data-act="undo" aria-label="${esc(label(t))}の直前の記録を取り消す">${ua ? "もう一度" : "取消"}</button>` : "";
+  const ordPos = arranging ? arrangeSeq.indexOf(t.id) + 1 : 0;
+  const undo = arranging ? (ordPos ? `<span class="ord">${ordPos}</span>` : "")
+    : n > 0 ? `<button class="undo ${ua ? "armed" : ""}" data-act="undo" aria-label="${esc(label(t))}の直前の記録を取り消す">${ua ? "もう一度" : "取消"}</button>` : "";
   const anchor = !fin && n === S.legs - 1;
   let prog;
   if (fin) {
@@ -601,16 +657,24 @@ function tile(t){
     prog = `<div class="big">${n+1}<small>/${S.legs}</small></div>
       <div class="sub"><span class="rn">${esc(t.runners[n] || "")}</span>${st ? `<span class="lt" data-since="${legStart(t, n)}">${fmtDur(Date.now() - legStart(t, n))}</span>` : ""}</div>`;
   }
-  const cls = ["tile", !st ? "idle" : "", fin ? "done" : "", anchor ? "anchor" : "", undo ? "has-undo" : ""].filter(Boolean).join(" ");
-  return `<div class="${cls}" style="${tcs(t)}" data-team="${t.id}" role="button" tabindex="${st && !fin ? 0 : -1}" aria-disabled="${!st || fin}" aria-label="${esc(label(t))}（${esc(t.lab)}）${fin ? "ゴール済み" : `${n+1}/${S.legs}人目 タスキ渡し`}">
+  const cls = ["tile", !st ? "idle" : "", fin ? "done" : "", anchor ? "anchor" : "", (!arranging && undo) ? "has-undo" : "", arranging ? "arranging" : ""].filter(Boolean).join(" ");
+  const big = t.lab || t.name, small = t.lab ? t.name : "";
+  return `<div class="${cls}" style="${tcs(t)}" data-team="${t.id}" role="button" tabindex="${(st && !fin) || arranging ? 0 : -1}" aria-disabled="${!arranging && (!st || fin)}" aria-label="${esc(label(t))}${arranging ? " 並べ替え" : fin ? " ゴール済み" : ` ${n+1}/${S.legs}人目 タスキ渡し`}">
     <div class="no">${t.no}</div>
     <div class="body">
-      <div class="lab">${esc(t.lab) || "&nbsp;"}</div>
-      <div class="tn">${esc(t.name)}</div>
-      <div class="prog">${prog}</div>
+      <div class="lab">${esc(big)}</div>
+      <div class="tn">${esc(small) || "&nbsp;"}</div>
+      <div class="prog">${arranging ? "" : undo}${prog}</div>
+      ${arranging ? undo : ""}
     </div>
-    ${undo}
   </div>`;
+}
+function arrangeTap(id){
+  if (!arrangeSeq.includes(id)) arrangeSeq.push(id);
+  const rest = displayOrder().map(t => t.id).filter(x => !arrangeSeq.includes(x));
+  S.order = arrangeSeq.concat(rest); save();
+  shownOrder = null; freezeUntil = 0;
+  renderRace();
 }
 function fitTiles(){
   const g = $("#tiles"); if (!g) return;
@@ -632,7 +696,7 @@ function fitTiles(){
   g.style.gridAutoRows = `${Math.floor(h)}px`;
   const scale = Math.max(.72, Math.min(1.25, Math.min(h / 140, ((W - (c - 1) * gap) / c) / 220)));
   g.style.setProperty("--nofs", `${Math.round(36 * scale)}px`);
-  g.style.setProperty("--tnfs", `${Math.round(18 * scale)}px`);
+  g.style.setProperty("--labfs", `${Math.round(18 * scale)}px`);
   g.style.setProperty("--pgfs", `${Math.round(34 * scale)}px`);
 }
 window.addEventListener("resize", () => { if (view === "race") fitTiles(); });
@@ -644,18 +708,22 @@ function pass(id){
   lastTap[id] = now;
   splits(t).push(now); save();
   const n = splits(t).length;
-  hitId = id; renderRace();
+  hitId = id; freezeOrder(); renderRace();
   toast(finished(t) ? `${label(t)} ゴール ${fmtDur(total(t))}` : `${label(t)} ${n}/${S.legs} ${t.runners[n-1] || ""} ${fmtDur(splits(t)[n-1] - legStart(t, n-1))}`);
   if (allDone()) releaseWake();
 }
 $("#v-race").addEventListener("pointerdown", e => {
   if (e.target.closest(".undo")) return;
-  const tl = e.target.closest(".tile"); if (!tl || tl.classList.contains("idle") || tl.classList.contains("done")) return;
+  const tl = e.target.closest(".tile"); if (!tl) return;
+  if (arranging) { e.preventDefault(); arrangeTap(tl.dataset.team); return; }
+  if (tl.classList.contains("idle") || tl.classList.contains("done")) return;
   e.preventDefault(); pass(tl.dataset.team);
 });
 $("#v-race").addEventListener("keydown", e => {
   if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("tile")) {
-    e.preventDefault(); if (!e.target.classList.contains("idle") && !e.target.classList.contains("done")) pass(e.target.dataset.team);
+    e.preventDefault();
+    if (arranging) arrangeTap(e.target.dataset.team);
+    else if (!e.target.classList.contains("idle") && !e.target.classList.contains("done")) pass(e.target.dataset.team);
   }
 });
 $("#v-race").addEventListener("click", e => {
@@ -667,10 +735,14 @@ $("#v-race").addEventListener("click", e => {
   } else if (b.dataset.act === "undo") {
     const id = b.closest(".tile").dataset.team, t = S.teams.find(x => x.id === id);
     if (undoArmed[id] > Date.now()) {
-      const v = splits(t).pop(); undoArmed[id] = 0; delete lastTap[id]; save(); renderRace();
+      const v = splits(t).pop(); undoArmed[id] = 0; delete lastTap[id]; save(); freezeOrder(); renderRace();
       toast(`${label(t)}：${fmtClock(v, true)} の記録を取り消しました`);
     } else { undoArmed[id] = Date.now() + 3000; renderRace(); setTimeout(() => view === "race" && renderRace(), 3100); }
   } else if (b.id === "editStart") openEdit({ type: "start" });
+  else if (b.dataset.sortMode) { S.sortMode = b.dataset.sortMode; save(); shownOrder = null; freezeUntil = 0; renderRace(); }
+  else if (b.id === "arrangeBtn") { S.sortMode = "auto"; save(); arranging = true; arrangeSeq = []; renderRace(); }
+  else if (b.id === "arrangeDone") { arranging = false; arrangeSeq = []; shownOrder = null; freezeUntil = 0; renderRace(); toast(S.sortMode === "auto" ? "並びを決めました。タスキを渡したチームから順位順に並び直します" : "並べ替えを終えました（今は番号順の表示です）"); }
+  else if (b.id === "arrangeReset") { S.order = []; arrangeSeq = []; save(); shownOrder = null; renderRace(); }
 });
 
 /* ---------- results ---------- */
