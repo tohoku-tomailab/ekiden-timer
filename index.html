@@ -126,7 +126,7 @@ a.btn{color:var(--ink);display:inline-block;text-decoration:none}
 .reorder-note{font-size:12px;color:var(--muted)}
 .tile.anchor{border:2px solid var(--ink)}
 .tile.anchor .big{color:var(--sash)}
-.tile.anchor .big::before{content:"アンカー";font-family:var(--f-body);font-size:11px;font-weight:700;letter-spacing:.04em;margin-right:6px;vertical-align:middle}
+.tile .sub .anc{color:var(--sash);font-weight:700;font-size:11px;flex:none}
 .tile.done{background:var(--ok-soft);border-color:transparent;box-shadow:none;cursor:default}
 .tile.done .no{filter:saturate(.35);opacity:.75}
 .tile.done .big{color:var(--ok)}
@@ -170,7 +170,7 @@ details summary{cursor:pointer;font-weight:700}
 /* results */
 .rtabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:var(--card);padding:8px 14px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button{white-space:nowrap;border:0;background:var(--card);padding:8px 14px;font-weight:700;font-size:14px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--ai);color:#fff}
 .tablebox{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -655,7 +655,7 @@ function tile(t){
     prog = `<div class="big">${r}<small>位</small></div><div class="sub">ゴール <span class="lt">${fmtDur(total(t))}</span></div>`;
   } else {
     prog = `<div class="big">${n+1}<small>/${S.legs}</small></div>
-      <div class="sub"><span class="rn">${esc(t.runners[n] || "")}</span>${st ? `<span class="lt" data-since="${legStart(t, n)}">${fmtDur(Date.now() - legStart(t, n))}</span>` : ""}</div>`;
+      <div class="sub">${anchor ? `<span class="anc">アンカー</span>` : ""}<span class="rn">${esc(t.runners[n] || "")}</span>${st ? `<span class="lt" data-since="${legStart(t, n)}">${fmtDur(Date.now() - legStart(t, n))}</span>` : ""}</div>`;
   }
   const cls = ["tile", !st ? "idle" : "", fin ? "done" : "", anchor ? "anchor" : "", (!arranging && undo) ? "has-undo" : "", arranging ? "arranging" : ""].filter(Boolean).join(" ");
   const big = t.lab || t.name, small = t.lab ? t.name : "";
